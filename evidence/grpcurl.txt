@@ -1,0 +1,163 @@
+Lab 10 — Evidências de testes manuais (13/12/2026)
+Excertos do terminal fornecidos pelo aluno. Caminho local abreviado nos prompts. Inclui as tentativas iniciais e a correção.
+
+PS> docker run --rm ghcr.io/fullstorydev/grpcurl -plaintext host.docker.internal:9090 list
+Unable to find image 'ghcr.io/fullstorydev/grpcurl:latest' locally
+latest: Pulling from fullstorydev/grpcurl
+8dd76d74f461: Pull complete 
+b01aa4237a6e: Pull complete 
+49e0fe4abee2: Pull complete 
+44136fa355b3: Already exists 
+cd1dfbad5bad: Download complete        Digest: sha256:1586c70091a7338f14177f6f6077e4d3ca90c6f0b6d9ea541638b4c803a50846
+Status: Downloaded newer image for ghcr.io/fullstorydev/grpcurl:latest
+cd.product.v1.ProductQueryService
+grpc.health.v1.Health
+grpc.reflection.v1.ServerReflection
+PS> '{"supplierId":"00000000-0000-0000-0000-000000000001","discontinued":false}' | docker run --rm -i ghcr.io/fullstorydev/grpcurl -plaintext -emit-defaults -d @ host.docker.internal:9090 cd.product.v1.ProductQueryService/CountProductsBySupplier
+At line:1 char:157
++ ... i ghcr.io/fullstorydev/grpcurl 
+-plaintext -emit-defaults -d @ 
+host.do ...
++                                     
+                            ~
+Unrecognized token in source text.
+    + CategoryInfo          : ParserE 
+   rror: (:) [], ParentContainsError  
+  RecordException
+    + FullyQualifiedErrorId : Unrecog 
+   nizedToken
+ 
+PS> curl.exe http://localhost:8082/api/v1/suppliers
+[]
+PS> curl.exe http://localhost:8081/api/v1/products
+[]
+PS> '{"supplierId":"00000000-0000-0000-0000-000000000001","discontinued":false}' | docker run --rm -i ghcr.io/fullstorydev/grpcurl -plaintext -emit-defaults -d '@' host.docker.internal:9090 cd.product.v1.ProductQueryService/CountProductsBySupplier
+{
+  "count": "0"
+}
+PS> $body = @{
+>>     name = "Fornecedor Teste"
+>>     email = "teste@lab10.pt"
+>>     phone = "912345678"
+>>     address = "Lisboa"
+>>     active = $true
+>> } | ConvertTo-Json
+PS> $supplier = Invoke-RestMethod -Method Post -Uri "http://localhost:8082/api/v1/suppliers" -ContentType "application/json" -Body $body
+PS> $supplier
+
+
+id           : 0bf50722-981a-4816-b9d1
+               -941d6950ea0d
+name         : Fornecedor Teste
+email        : teste@lab10.pt
+phone        : 912345678
+address      : Lisboa
+active       : True
+createdAt    : 2026-12-13T20:21:25.587
+               942521Z
+updatedAt    : 2026-12-13T20:21:25.587
+               942521Z
+version      : 0
+productCount : 0
+
+
+
+PS> $body = @{
+>>     sku = "LAB10-001"
+>>     name = "Teclado"
+>>     description = "Produto de teste"
+>>     price = 25.00
+>>     supplierId = $supplier.id
+>> } | ConvertTo-Json
+PS C:\Users\junio\Downl$product = Invoke-RestMethod -Method Post -Uri "http://localhost:8081/api/v1/products" -ContentType "application/json" -Body $body           
+PS> $product
+
+
+id             : a93052a6-d8c3-45a7-9f6b-e949cc7487e7
+sku            : LAB10-001
+name           : Teclado
+description    : Produto de teste
+price          : 25
+supplierId     : 0bf50722-981a-4816-b9d1-941d6950ea0d
+createdAt      : 2026-12-13T20:21:53.081919113Z
+updatedAt      : 2026-12-13T20:21:53.081919113Z
+version        : 0
+isDiscontinued : False
+
+
+
+PS> @{supplierId=$supplier.id; discontinued=$false} | ConvertTo-Json -Compress | docker run --rm -i ghcr.io/fullstorydev/grpcurl -plaintext -emit-defaults -d '@' host.docker.internal:9090 cd.product.v1.ProductQueryService/CountProductsBySupplier
+{
+  "count": "1"
+}
+PS> @{supplierId=$supplier.id; discontinued=$false} | ConvertTo-Json -Compress | docker run --rm -i ghcr.io/fullstorydev/grpcurl -plaintext -emit-defaults -d '@' host.docker.internal:9090 cd.product.v1.ProductQueryService/CountProductsBySupplier
+{
+  "count": "1"
+}
+PS> curl.exe -i -X DELETE "http://localhost:8082/api/v1/suppliers/$($supplier.id)"
+HTTP/1.1 409 
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Sun, 13 Dec 2026 20:22:25 GMT
+
+{"timestamp":"2026-12-13T20:22:25.082Z","status":409,"error":"Conflict","path":"/api/v1/suppliers/0bf50722-981a-4816-b9d1-941d6950ea0d"}
+PS> curl.exe -i -X DELETE "http://localhost:8082/api/v1/suppliers/$($supplier.id)"
+HTTP/1.1 409 
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Sun, 13 Dec 2026 20:22:30 GMT
+
+{"timestamp":"2026-12-13T20:22:30.513Z","status":409,"error":"Conflict","path":"/api/v1/suppliers/0bf50722-981a-4816-b9d1-941d6950ea0d"}
+PS> @{supplierId=$supplier.id; discontinued=$true} | ConvertTo-Json -Compress | docker run --rm -i ghcr.io/fullstorydev/grpcurl -plaintext -emit-defaults -d '@' host.docker.internal:9090 cd.product.v1.ProductQueryService/CountProductsBySupplier
+{
+  "count": "0"
+}
+PS> docker compose stop product-service
+[+] stop 1/1
+ ✔ Container product-service Stopped                                          1.0s
+PS> curl.exe -i -X DELETE "http://localhost:8082/api/v1/suppliers/$($supplier.id)"
+HTTP/1.1 503 
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Sun, 13 Dec 2026 20:23:14 GMT
+Connection: close
+
+{"timestamp":"2026-12-13T20:23:14.574Z","status":503,"error":"Service Unavailable","path":"/api/v1/suppliers/0bf50722-981a-4816-b9d1-941d6950ea0d"}
+PS> docker compose start product-service
+[+] start 3/3
+ ✔ Container lab10-reliable-event-processing-kafka-1 Healthy                  0.0s
+ ✔ Container product-db                              Healthy                  0.0s
+ ✔ Container product-service                         Started                  0.2s
+PS> docker compose ps
+NAME                                      IMAGE                                                                     COMMAND                  SERVICE            CREATED         STATUS                            PORTS
+lab10-reliable-event-processing-kafka-1   apache/kafka:4.3.1                                                        "/__cacert_entrypoin…"   kafka              32 hours ago    Up 3 hours (healthy)              0.0.0.0:29092->29092/tcp, [::]:29092->29092/tcp
+product-db                                postgres:18                                                               "docker-entrypoint.s…"   product-db         3 hours ago     Up 3 hours (healthy)              5432/tcp
+product-service                           sha256:b7d02e6e83e2ab41c5ccb78e598e13cb8d67497536521d4d412c95943a9086a1   "java -jar app.jar"      product-service    3 hours ago     Up 5 seconds (health: starting)   0.0.0.0:8081->8081/tcp, [::]:8081->8081/tcp, 0.0.0.0:9090->9090/tcp, [::]:9090->9090/tcp
+supplier-db                               postgres:18                                                               "docker-entrypoint.s…"   supplier-db        3 hours ago     Up 3 hours (healthy)              5432/tcp
+supplier-service                          lab10-reliable-event-processing-supplier-service                          "java -jar app.jar"      supplier-service   6 minutes ago   Up 6 minutes (healthy)            0.0.0.0:8082->8082/tcp, [::]:8082->8082/tcp
+PS> curl.exe -i -X DELETE "http://localhost:8081/api/v1/products/$($product.id)"
+curl: (52) Empty reply from server
+PS> curl.exe -i -X DELETE "http://localhost:8082/api/v1/suppliers/$($supplier.id)"
+HTTP/1.1 503 
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Sun, 13 Dec 2026 20:23:31 GMT
+Connection: close
+
+{"timestamp":"2026-12-13T20:23:31.850Z","status":503,"error":"Service Unavailable","path":"/api/v1/suppliers/0bf50722-981a-4816-b9d1-941d6950ea0d"}
+PS>
+
+--- Continuacao: excerto do terminal enviado na conversa ---
+PS> curl.exe http://localhost:8081/actuator/health
+{"groups":["liveness","readiness"],"status":"UP"}
+PS> curl.exe -i -X DELETE "http://localhost:8081/api/v1/products/a93052a6-d8c3-45a7-9f6b-e949cc7487e7"
+HTTP/1.1 204 
+Date: Sun, 13 Dec 2026 20:24:28 GMT
+
+PS> '{"supplierId":"0bf50722-981a-4816-b9d1-941d6950ea0d","discontinued":false}' | docker run --rm -i ghcr.io/fullstorydev/grpcurl -plaintext -emit-defaults -d '@' host.docker.internal:9090 cd.product.v1.ProductQueryService/CountProductsBySupplier
+{
+  "count": "0"
+}
+PS> curl.exe -i -X DELETE "http://localhost:8082/api/v1/suppliers/0bf50722-981a-4816-b9d1-941d6950ea0d"
+HTTP/1.1 204
+Date: Sun, 13 Dec 2026 20:24:35 GMT
