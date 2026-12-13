@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>4.1.0</version><relativePath/>
+  </parent>
+  <groupId>pt.ulusofona.cd</groupId>
+  <artifactId>store-microservices</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <name>store-microservices</name>
+  <description>Distributed Systems Lab 9 - Reliable Event Processing</description>
+ <properties>
+    <java.version>25</java.version>
+    <resilience4j.version>2.4.0</resilience4j.version>
+    <springdoc.version>3.1.1</springdoc.version>
+    <grpc-java.version>1.83.1</grpc-java.version>
+    <protobuf-java.version>4.35.1</protobuf-java.version>
+</properties>
+  <modules><module>product-service</module><module>supplier-service</module><module>order-service</module></modules>
+  <dependencyManagement>
+    <dependencies>
+      <dependency><groupId>io.github.resilience4j</groupId><artifactId>resilience4j-spring-boot4</artifactId><version>${resilience4j.version}</version></dependency>
+    </dependencies>
+  </dependencyManagement>
+</project>
